@@ -1,0 +1,36 @@
+graph TD
+    %% 定义样式
+    classDef actor fill:#e1f5fe,stroke:#01579b,stroke-width:2px;
+    classDef system fill:#fff3e0,stroke:#e65100,stroke-width:2px;
+    classDef database fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px;
+    classDef note fill:#fff9c4,stroke:#fbc02d,stroke-dasharray: 5 5;
+
+    %% 阶段1：编写与评审
+    subgraph S1 [阶段一：编写与评审]
+        direction TB
+        Dev1([开发人员]):::actor -->|编写契约| ContractDraft(契约初稿)
+        ContractDraft --> Reviewer{评审人在线审核}:::actor
+        Reviewer -->|确认准确| CodeRepo[工蜂平台代码库]:::system
+        Reviewer -->|不通过| Dev1
+    end
+
+    %% 阶段2：自动化分析
+    subgraph S2 [阶段二：自动化分析]
+        direction TB
+        CodeRepo -->|汇聚代码| AnalysisTool[AI技术与自动化解析工具]:::system
+        AnalysisTool -->|定时提取字段 & 约束分析| DB[(数据库)]:::database
+        DB -.- Note1[标准化字段约束<br/>契约实例]:::note
+    end
+
+    %% 阶段3：闭环管理
+    subgraph S3 [阶段三：闭环管理]
+        direction TB
+        Dev2([开发人员]):::actor -->|使用| Platform[契约平台]:::system
+        Platform <-->|读取/更新| DB
+        Dev2 -->|手动补充遗漏信息| Platform
+        Platform -->|持续完善数据规范| LoopEnd((闭环完成))
+    end
+
+    %% 整体流向
+    S1 --> S2
+    S2 --> S3
